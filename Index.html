@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Orbit6 — Alignment Before Ignition</title>
+  <meta name="description" content="Orbit6 is a narrative-driven crypto movement built on cycles, timing, and momentum. Six forces. One trajectory." />
+  <meta property="og:title" content="Orbit6 — Alignment Before Ignition" />
+  <meta property="og:description" content="Six forces. One trajectory. We don’t chase hype — we create gravity." />
+  <meta property="og:type" content="website" />
+
+  <style>
+    :root{
+      /* Core */
+      --bg0:#070812;
+      --bg1:#0b0f22;
+      --ink:#eaf0ff;
+      --muted: rgba(234,240,255,.72);
+
+      /* Brand accents */
+      --accent:#8aa2ff;   /* blue */
+      --accent2:#b08cff;  /* purple */
+
+      /* Surfaces */
+      --glass: rgba(255,255,255,.055);
+      --panel: rgba(0,0,0,.18);
+      --stroke: rgba(255,255,255,.12);
+      --stroke2: rgba(255,255,255,.18);
+
+      /* Glows */
+      --glow1: rgba(138,162,255,.22);
+      --glow2: rgba(176,140,255,.18);
+
+      --shadow: 0 14px 40px rgba(0,0,0,.45);
+      --radius: 18px;
+      --radius2: 28px;
+      --max: 1120px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color: var(--ink);
+      background:
+        radial-gradient(1100px 800px at 15% 10%, var(--glow2), transparent 60%),
+        radial-gradient(900px 700px at 80% 0%, var(--glow1), transparent 55%),
+        radial-gradient(900px 700px at 65% 85%, rgba(141,255,204,.08), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1) 60%, #060712);
+      overflow-x:hidden;
+    }
+
+    /* starfield */
+    .stars, .stars:before, .stars:after{
+      position:fixed; inset:0; content:"";
+      background-image:
+        radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,.8), transparent),
+        radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,.6), transparent),
+        radial-gradient(1px 1px at 70% 30%, rgba(255,255,255,.7), transparent),
+        radial-gradient(1px 1px at 90% 60%, rgba(255,255,255,.55), transparent),
+        radial-gradient(2px 2px at 25% 55%, rgba(255,255,255,.7), transparent),
+        radial-gradient(1px 1px at 55% 15%, rgba(255,255,255,.5), transparent);
+      opacity:.35;
+      pointer-events:none;
+      animation: drift 50s linear infinite;
+    }
+    .stars:before{opacity:.22; animation-duration: 80s; filter: blur(.2px)}
+    .stars:after{opacity:.14; animation-duration: 120s; filter: blur(.6px)}
+    @keyframes drift { from{transform:translateY(0)} to{transform:translateY(-120px)} }
+
+    a{color:inherit; text-decoration:none}
+    .wrap{max-width:var(--max); margin:0 auto; padding: 22px 18px 90px}
+
+    /* NAV — FIXED: avoid full-page blur bug */
+    .nav{
+      position:sticky; top:0; z-index:10;
+      background: rgba(7,8,18,.82); /* stable fallback */
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    @supports ((-webkit-backdrop-filter: blur(14px)) or (backdrop-filter: blur(14px))) {
+      .nav{
+        background: rgba(7,8,18,.55);
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+      }
+    }
+
+    .nav-inner{
+      max-width:var(--max);
+      margin:0 auto;
+      padding: 14px 18px;
+      display:flex; align-items:center; justify-content:space-between; gap:14px
+    }
+    .brand{display:flex; align-items:center; gap:12px; letter-spacing:.5px;}
+    .mark{
+      width:34px; height:34px; border-radius:12px;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,.35), transparent 40%),
+        
+      box-shadow: 0 0 0 1px rgba(255,255,255,.14) inset, 0 12px 28px rgba(138,162,255,.16);
+      position:relative; overflow:hidden;
+    }
+    .mark:after{
+      content:"6";
+      position:absolute; inset:0;
+      display:grid; place-items:center;
+      font-weight:900;
+      color: rgba(5,6,14,.85);
+      text-shadow: 0 1px 0 rgba(255,255,255,.35);
+    }
+    .brand b{font-size:14px}
+    .brand span{font-size:12px; color:var(--muted)}
+    .navlinks{display:flex; gap:14px; flex-wrap:wrap; justify-content:flex-end}
+
+    .pill{
+      padding:9px 12px;
+      border-radius:999px;
+      border:1px solid var(--stroke);
+      background: var(--glass);
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+      font-size:13px;
+      color: rgba(234,240,255,.92);
+    }
+    .pill:hover{transform: translateY(-1px); background: rgba(255,255,255,.07); border-color: var(--stroke2)}
+    .pill.primary{
+      border-color: rgba(138,162,255,.35);
+      background: linear-gradient(135deg, rgba(138,162,255,.22), rgba(176,140,255,.18));
+      box-shadow: 0 10px 30px rgba(138,162,255,.10);
+    }
+
+    /* LAYOUT */
+    .hero{
+      padding: 36px 0 10px;
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 22px;
+      align-items:stretch;
+    }
+
+    /* CARD SYSTEM — FIXED: reduce haze + isolate layers */
+    .card{
+      background: var(--glass);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius2);
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+      isolation: isolate; /* prevents blending bleed */
+    }
+    .card:before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(800px 320px at 20% 0%, var(--glow1), transparent 60%),
+        radial-gradient(700px 340px at 90% 10%, var(--glow2), transparent 55%);
+      opacity:.55; /* was .9, caused milky white wash */
+      pointer-events:none;
+    }
+    .card > *{position:relative}
+
+    .hero-main{padding: 28px}
+    .kicker{
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:12px; color: rgba(234,240,255,.80);
+      border:1px solid var(--stroke);
+      background: var(--panel);
+      padding:7px 10px;
+      border-radius:999px;
+    }
+    .dot{
+      width:7px; height:7px; border-radius:99px;
+      background: radial-gradient(circle, rgba(255,255,255,.9), rgba(138,162,255,.75));
+      box-shadow: 0 0 14px rgba(138,162,255,.55);
+    }
+    h1{
+      margin: 14px 0 10px;
+      font-size: clamp(34px, 4.2vw, 56px);
+      line-height:1.02;
+      letter-spacing:-.6px;
+    }
+    .sub{
+      margin: 0 0 18px;
+      font-size: 16px;
+      line-height:1.55;
+      color: rgba(234,240,255,.82);
+      max-width: 62ch;
+    }
+
+    .cta{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--stroke);
+      background: var(--glass);
+      font-weight:650;
+      font-size:14px;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+    }
+    .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.075); border-color: var(--stroke2)}
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(138,162,255,.35), rgba(176,140,255,.26));
+      border-color: rgba(138,162,255,.40);
+      box-shadow: 0 16px 40px rgba(138,162,255,.12);
+    }
+    .btn .arrow{
+      width:26px; height:26px; border-radius:10px;
+      background: var(--panel);
+      border: 1px solid var(--stroke);
+      display:grid; place-items:center;
+      font-size:14px;
+    }
+
+    .hero-side{padding: 22px}
+    .panel-title{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px}
+    .panel-title h3{margin:0; font-size:14px; letter-spacing:.4px; color: rgba(234,240,255,.86)}
+    .badge{
+      font-size:12px; color: rgba(234,240,255,.78);
+      padding:6px 10px; border-radius:999px;
+      border:1px solid var(--stroke);
+      background: var(--panel);
+    }
+    .countdown{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:10px;
+      margin-top: 10px;
+    }
+    .timebox{
+      border-radius: var(--radius);
+      border: 1px solid var(--stroke);
+      background: var(--panel);
+      padding: 12px 10px;
+      text-align:center;
+    }
+    .timebox b{display:block; font-size:20px; letter-spacing:.3px}
+    .timebox span{display:block; font-size:11px; color: rgba(234,240,255,.70); margin-top:4px}
+
+    .mini{
+      margin-top: 14px;
+      padding: 14px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--stroke);
+      background: var(--panel);
+      color: rgba(234,240,255,.82);
+      line-height:1.5;
+      font-size:13px;
+    }
+    .mini strong{color: rgba(234,240,255,.95)}
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .box{padding:18px}
+    .span7{grid-column: span 7}
+    .span5{grid-column: span 5}
+    .span6{grid-column: span 6}
+    .span4{grid-column: span 4}
+    .span12{grid-column: span 12}
+
+    h2{margin:0 0 10px; font-size:18px; letter-spacing:.2px}
+    p{margin:0; color: rgba(234,240,255,.80); line-height:1.6; font-size:14px}
+
+    .list{margin-top:12px; display:grid; gap:10px;}
+    .item{
+      display:flex; gap:10px;
+      padding: 12px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--stroke);
+      background: var(--panel);
+    }
+
+    .icon{
+      width:32px; height:32px; border-radius:12px;
+      display:grid; place-items:center;
+      background: linear-gradient(135deg, rgba(138,162,255,.22), rgba(176,140,255,.18));
+      border: 1px solid var(--stroke);
+      box-shadow: 0 12px 28px rgba(138,162,255,.10);
+      flex: 0 0 auto;
+      color: rgba(234,240,255,.92);
+    }
+    .item b{display:block; font-size:13px; margin-bottom:4px}
+    .item span{display:block; font-size:12.5px; color: rgba(234,240,255,.75); line-height:1.45}
+
+    .contract{
+      margin-top:10px;
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    }
+    .field{
+      flex:1 1 320px;
+      display:flex; gap:10px; align-items:center;
+      padding: 12px 12px;
+      border-radius: 16px;
+      border: 1px solid var(--stroke);
+      background: var(--panel);
+      min-width: 260px;
+    }
+    .field input{
+      width:100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: rgba(234,240,255,.92);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 13px;
+    }
+    .copy{
+      padding:10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--stroke);
+      background: var(--glass);
+      font-weight:650;
+      cursor:pointer;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+    }
+    .copy:hover{border-color: var(--stroke2); background: rgba(255,255,255,.075)}
+    .copy:active{transform: translateY(1px)}
+    .hint{font-size:12px; color: rgba(234,240,255,.65); margin-top:8px}
+
+    .footer{
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: var(--radius2);
+      border: 1px solid var(--stroke);
+      background: var(--panel);
+      display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;
+      color: rgba(234,240,255,.68);
+      font-size:12px;
+    }
+    .footer a{color: rgba(234,240,255,.80); text-decoration:underline; text-underline-offset:3px}
+
+    /* responsive */
+    @media (max-width: 920px){
+      .hero{grid-template-columns: 1fr; }
+      .countdown{grid-template-columns: repeat(4,1fr)}
+      .span7,.span5,.span6,.span4,.span12{grid-column: span 12}
+    }
+    @media (max-width: 520px){
+      .navlinks{display:none}
+      .countdown{grid-template-columns: repeat(2,1fr)}
+      .hero-main{padding: 22px}
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"></div>
+        <div>
+          <b>ORBIT6</b><br>
+          <span>Alignment Before Ignition</span>
+        </div>
+      </div>
+      <nav class="navlinks" aria-label="Primary">
+        <a class="pill" href="#story">Story</a>
+        <a class="pill" href="#alignment">The Alignment</a>
+        <a class="pill" href="#token">Token</a>
+        <a class="pill primary" href="#community">Community</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" id="top">
+      <div class="card hero-main">
+        <div class="kicker"><span class="dot"></span> Six forces. One trajectory. Built on cycles & timing.</div>
+        <h1>We don’t chase hype — we create gravity.</h1>
+        <p class="sub">
+          Orbit6 is a narrative-driven crypto movement inspired by convergence:
+          when cycles align, momentum becomes inevitable.
+        </p>
+
+        <div class="cta">
+          <a class="btn primary" href="#community">
+            Join the Community <span class="arrow">↗</span>
+          </a>
+          <a class="btn" href="#alignment">
+            Read the Alignment <span class="arrow">⌁</span>
+          </a>
+          <a class="btn" href="#token">
+            View Token Details <span class="arrow">⧉</span>
+          </a>
+        </div>
+      </div>
+
+      <aside class="card hero-side" aria-label="Countdown panel">
+        <div class="panel-title">
+          <h3>Next Cosmic Convergence</h3>
+          <span class="badge">Feb 28, 2026</span>
+        </div>
+
+        <div class="countdown" role="timer" aria-live="polite">
+          <div class="timebox"><b id="dd">—</b><span>Days</span></div>
+          <div class="timebox"><b id="hh">—</b><span>Hours</span></div>
+          <div class="timebox"><b id="mm">—</b><span>Minutes</span></div>
+          <div class="timebox"><b id="ss">—</b><span>Seconds</span></div>
+        </div>
+
+        <div class="mini">
+          <strong>Orbit6 Alignment</strong><br>
+          Mercury • Venus • Jupiter • Saturn • Uranus • Neptune<br>
+          <span style="color:rgba(234,240,255,.72)">Visible after sunset under clear skies. The universe positions — then everything moves.</span>
+        </div>
+
+        <div class="mini">
+          <strong>Tagline</strong><br>
+          “Alignment Before Ignition.”<br>
+          <span style="color:rgba(234,240,255,.72)">Use it everywhere: X bio, banners, videos.</span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="grid" id="story">
+      <div class="card box span7">
+        <h2>The Orbit6 Story</h2>
+        <p>
+          Markets move like planets — in cycles. Most people notice after the breakout.
+          Orbit6 is for the ones who understand the quiet part: alignment before ignition.
+          When forces converge, attention becomes gravity — and gravity becomes momentum.
+        </p>
+
+        <div class="list" style="margin-top:14px">
+          <div class="item">
+            <div class="icon">◎</div>
+            <div>
+              <b>Alignment</b>
+              <span>Signals stack. Narratives synchronize. Conditions tighten.</span>
+            </div>
+          </div>
+          <div class="item">
+            <div class="icon">↗</div>
+            <div>
+              <b>Ignition</b>
+              <span>Momentum flips fast — and the chart starts acting “inevitable.”</span>
+            </div>
+          </div>
+          <div class="item">
+            <div class="icon">⟡</div>
+            <div>
+              <b>Gravity</b>
+              <span>Community becomes the force that keeps the trajectory alive.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card box span5" id="community">
+        <h2>Community</h2>
+        <p>Replace these links with your real accounts when ready.</p>
+
+        <div class="list">
+          <a class="item" href="https://x.com/" target="_blank" rel="noreferrer">
+            <div class="icon">𝕏</div>
+            <div>
+              <b>X (Twitter)</b>
+              <span>Daily signals, memes, narrative drops.</span>
+            </div>
+          </a>
+
+          <a class="item" href="https://t.me/" target="_blank" rel="noreferrer">
+            <div class="icon">✈</div>
+            <div>
+              <b>Telegram</b>
+              <span>Real-time community, calls, spaces.</span>
+            </div>
+          </a>
+
+          <a class="item" href="#" onclick="alert('Add your DexScreener link here'); return false;">
+            <div class="icon">⌁</div>
+            <div>
+              <b>DexScreener</b>
+              <span>Track price action & momentum.</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid" id="alignment">
+      <div class="card box span12">
+        <h2>The Alignment — February 28, 2026</h2>
+        <p>
+          The evening sky stages a rare planetary parade: Mercury, Venus, Jupiter, Saturn, Uranus, and Neptune.
+          Not a perfect line — but from Earth they appear to march along the ecliptic, the solar system’s highway.
+          Four can be seen with the naked eye under good conditions; two reward those who look closer.
+        </p>
+        <div class="list">
+          <div class="item">
+            <div class="icon">⚝</div>
+            <div>
+              <b>Translation into crypto</b>
+              <span>Convergence → attention. Attention → liquidity. Liquidity → velocity.</span>
+            </div>
+          </div>
+          <div class="item">
+            <div class="icon">⌁</div>
+            <div>
+              <b>Orbit6 principle</b>
+              <span>Position before ignition. Build gravity. Then let momentum do the rest.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid" id="token">
+      <div class="card box span12">
+        <h2>Token Details</h2>
+        <p>
+          If you have a contract address, paste it here so people can copy safely.
+          If not launched yet, keep it as “TBA” until you’re ready.
+        </p>
+
+        <div class="contract" aria-label="Contract address copy">
+          <div class="field">
+            <input id="ca" value="TBA — Paste Contract Address Here" readonly />
+          </div>
+          <button class="copy" id="copyBtn" type="button">Copy</button>
+        </div>
+        <div class="hint">Tip: once launched, also add links to DexScreener, Solscan (if Solana), or Etherscan (if Ethereum).</div>
+
+        <div class="grid" style="margin-top:14px">
+          <div class="card box span4">
+            <h2>Chain</h2>
+            <p><strong>Solana</strong> (recommended for meme speed + culture) or your choice.</p>
+          </div>
+          <div class="card box span4">
+            <h2>Supply</h2>
+            <p>Set a clean number. Example: <strong>1,000,000,000</strong> (common meme standard).</p>
+          </div>
+          <div class="card box span4">
+            <h2>Disclaimer</h2>
+            <p>Orbit6 is community-driven. Nothing here is financial advice.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>© <span id="year"></span> Orbit6 — “Alignment Before Ignition.”</div>
+      <div>
+        <a href="#top">Back to top</a>
+        &nbsp;•&nbsp;
+        <a href="#" onclick="alert('Add a privacy policy page later if you need one.'); return false;">Privacy</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // Countdown to Feb 28, 2026 7:00 PM America/Chicago
+    function pad(n){ return String(n).padStart(2,'0'); }
+    function getChicagoTarget(){
+      return new Date('2026-02-28T19:00:00-06:00').getTime();
+    }
+
+    const target = getChicagoTarget();
+    const dd = document.getElementById('dd');
+    const hh = document.getElementById('hh');
+    const mm = document.getElementById('mm');
+    const ss = document.getElementById('ss');
+
+    function tick(){
+      const now = Date.now();
+      let diff = Math.max(0, target - now);
+
+      const days = Math.floor(diff / (1000*60*60*24));
+      diff -= days * (1000*60*60*24);
+      const hours = Math.floor(diff / (1000*60*60));
+      diff -= hours * (1000*60*60);
+      const mins = Math.floor(diff / (1000*60));
+      diff -= mins * (1000*60);
+      const secs = Math.floor(diff / 1000);
+
+      dd.textContent = days;
+      hh.textContent = pad(hours);
+      mm.textContent = pad(mins);
+      ss.textContent = pad(secs);
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    // Copy contract address
+    const copyBtn = document.getElementById('copyBtn');
+    copyBtn.addEventListener('click', async () => {
+      const v = document.getElementById('ca').value;
+      try{
+        await navigator.clipboard.writeText(v);
+        copyBtn.textContent = 'Copied ✓';
+        setTimeout(()=> copyBtn.textContent='Copy', 1200);
+      }catch(e){
+        alert('Copy failed. You can manually select and copy the text.');
+      }
+    });
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
